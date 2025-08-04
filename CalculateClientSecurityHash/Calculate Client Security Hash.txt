@@ -1,0 +1,135 @@
+use timeouts in case the performance of apps/web changed
+TimeoutL: 40000 ms
+TimeoutM: 15000 ms
+TimeoutS: 5000  ms
+
+TimeOutS_Sec: 5 s
+DelayL: 40000 ms
+DelayM: 15000 ms
+DelayS: 5000  ms
+
+RetryNumber:3
+RetryInterval:00:00:05
+
+Calculate Client Security Hash
+
+Process name: Calculate Client Security Hash
+
+Process Description : Generate the Security Hash For each client based on their person information
+
+ACME_System1 URL: https://acme-test.uipath.com
+
+SHA URL : http://ww.sha1-online.com/
+
+SHA Formula : [ClientID]-[ClientName]-[ClientCountry]
+
+++++++++++++++++++++++++++++++
+
+Orchestrator:
+	+ Folder:
+		-name: CU_ITI_CalculateClientSecurityHash
+	    
+
+	+ Queues:
+		-name: CalculateClientSecurityHash_Queue
+	   	- Enforce ID: Yes
+	  	- retry#: 1
+	    
+	
+	 - Queue Item Data:
+		- WI_URL
+		- WIID
+		- Description
+		- Type
+		- Date
+
+	+ Assets
+		-ACME_System1_URL: 
+			- Value: https://acme-test.uipath.com
+			- Type: text
+		-SHA1_URL:
+			- Value: http://ww.sha1-online.com/
+			- Type: Text
+		- ACME_System1_Cred:
+			- Value: "" - ""  note: Re framework doesn't read creds
+			- Type: Credentials
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+breakdown According to Applications then in each app list the steps/tasks/activities those will be the Xaml files
+
+ACME System1:
+----------------------------
+
++ ACMESystem1_Lanch: **DONE**
+	-in_strACMEURL
+	- out_boolACMEIsAlreadyLoggedIn
+
++ ACMESystem1_Login: **DONE** mail exception left
+	-in_strUsername
+	-in_strPassword
+	-out_boolInvalidCreds (then to know what business/system exception to do)
+
++ ACMESystem1_Logout  (for closure procedure) **DONE**
+
++ ACMESystem1_CloseWindow **DONE** run it to test it 
+
+
+------------DISPATCHER ACTIONS------------------
+
++ ACMESystem1_NavigateToWorkItems: **DONE**
+
++ ACMESystem1_ReadWorkItemsTable:  **DONE**
+	-out_dtWorkItems 
+
+------------PERFORMER ACTIONS------------------
+
++ ACMESystem1_NavigateToWI: (each single item) **DONE**
+	-instrWIURL
+
+
++ ACMESystem1_ReadClientInfo **DONE**
+	- out_strClientID
+	- out_strClientName
+	- out_strClientCountry
+
++ ACMESystem1_NavigateToUpdateWorkItem **DONE**
+	
+	
++ ACMESystem1_WriteUpdateWorkItemDetails: **DONE**
+	- in_strComments
+	- in_strStatus
+
++ ACMESystem1_UpdateWorkItem:  **DONE**
+	- out_boolItemUpdated
+
++ ACMESystem1_CloseUpdateWorkItemWindow **DONE**
+
+SHA1:
+-------------------------------------------
++ SHA1_NavigateToURL  **DONE**
+	-in_strSHA1URL
+
++ SHA1_PerformHahsing **DONE**
+	-in_strTxt  /formula
+	-out_strHash
+
++ SHA1_CloseWindow 
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+DISPATCHER:
+
+
+PERFORMER:
+
+
+Country: 
+	
+
+in_Config("ACMESys1URL").ToString CInt(in_Config("TimeoutM")) TimeSpan.Parse(in_Config("RetryInterval").ToString) Cint(in_Config("RetryNumber"))
+
+FT44139-Allan Camara-Germany
+
+CalculateClientSecurityHash_Queue
+	
+Validation code: ALQ87L
+
